@@ -1,0 +1,95 @@
+import type { McpServer } from "@modelcontextprotocol/server";
+import { env } from "cloudflare:workers";
+import { z } from "zod";
+import { removeCompanyMember } from "../auth/organization.js";
+import { requireTenantContext } from "../tenant/context.js";
+import { toolError, toToolError } from "./errors.js";
+
+const removeMemberInputSchema = z.object({
+  memberEmail: z
+    .string()
+    .trim()
+    .email("memberEmail must be a valid email address.")
+    .max(200)
+    .optional()
+    .describe("Email address of the member to remove from the caller's company."),
+  memberId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .optional()
+    .describe("Optional user ID from list_company_members when removing by ID instead of email."),
+});
+
+const removeMemberOutputSchema = z.object({
+  orgId: z.string(),
+  removedUserId: z.string(),
+  removedEmail: z.string(),
+  removedRole: z.enum(["admin", "member"]),
+});
+
+/** Registers the admin-only, destructive `remove_member` tool on a per-request `McpServer`. */
+export function registerRemoveMemberTool(server: McpServer): void {
+  server.registerTool(
+    "remove_member",
+    {
+      title: "Remove Company Member",
+      description:
+        "Remove a member from the signed-in admin's active company and revoke their active tokens for that company so they lose access on the very next request. Admin-only: returns a 403 Forbidden error if called by a regular member.",
+      inputSchema: removeMemberInputSchema,
+      outputSchema: removeMemberOutputSchema,
+      annotations: {
+        title: "Remove Company Member",
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async ({ memberEmail, memberId }) => {
+      try {
+        const ctx = requireTenantContext();
+        if (ctx.role !== "admin") {
+          return toolError(
+            "Forbidden (403): Only company admins can call remove_member. Your current role in this company is 'member'.",
+          );
+        }
+
+        if (!memberEmail && !memberId) {
+          return toolError("Provide memberEmail or memberId to identify who to remove.");
+        }
+
+        const origin = env.BETTER_AUTH_URL?.trim() || "https://learn-mcp-step-07.workers.dev";
+        const removed = await removeCompanyMember({
+          env,
+          origin,
+          ctx,
+          memberEmail,
+          memberUserId: memberId,
+        });
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Removed ${removed.removedEmail} (${removed.removedRole}) from company ${removed.orgId}. Their access tokens for this company are revoked and the next request will be denied.`,
+            },
+          ],
+          structuredContent: {
+            ...removed,
+          },
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (
+          message.includes("not found in this company") ||
+          message.includes("last admin")
+        ) {
+          return toolError(message);
+        }
+        return toToolError(error, "Unable to remove member right now. Retry remove_member.");
+      }
+    },
+  );
+}
