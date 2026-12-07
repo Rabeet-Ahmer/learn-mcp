@@ -1,0 +1,46 @@
+{
+  "name": "learn-mcp-step-10",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:widgets": "node scripts/build-widgets.mjs",
+    "build:skills": "node scripts/build-skills.mjs",
+    "dev": "npm run build:widgets && npm run build:skills && wrangler dev",
+    "deploy": "npm run build:widgets && npm run build:skills && wrangler deploy",
+    "typecheck": "npm run build:widgets && npm run build:skills && wrangler types && tsc",
+    "test": "npm run build:widgets && npm run build:skills && vitest run && npm run eval:retrieval -- --test",
+    "test:unit": "npm run build:widgets && npm run build:skills && vitest run",
+    "test:rls": "node --import ./scripts/ts-extensions.mjs scripts/test-rls-matrix.ts --verify-planted-bugs",
+    "db:migrate": "node --import ./scripts/ts-extensions.mjs scripts/migrate.ts",
+    "db:migrate:all": "node --import ./scripts/ts-extensions.mjs scripts/migrate-all.ts",
+    "db:setup-role": "node --import ./scripts/ts-extensions.mjs scripts/setup-connector-role.ts",
+    "db:seed": "node --import ./scripts/ts-extensions.mjs scripts/seed-org.ts",
+    "embed": "node --import ./scripts/ts-extensions.mjs scripts/embed-policies.ts",
+    "eval:retrieval": "node --import ./scripts/ts-extensions.mjs scripts/eval-retrieval.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "^1.7.29",
+    "@better-auth/mcp": "^1.7.29",
+    "@better-auth/sso": "^1.7.29",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@types/pg": "^8.23.1",
+    "agents": "0.34.1",
+    "better-auth": "^1.7.29",
+    "pg": "^8.23.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.0",
+    "@types/node": "26.6.11",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12",
+    "wrangler": "4.169.0"
+  }
+}
