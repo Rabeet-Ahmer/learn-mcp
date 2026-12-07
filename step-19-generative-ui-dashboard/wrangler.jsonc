@@ -1,0 +1,367 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-19",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  },
+  "vars": {
+    "ENVIRONMENT": "dev",
+    "EMBEDDING_MODE": "workers_ai",
+    "EMBEDDING_MODEL": "@cf/baai/bge-m3",
+    "RETRIEVAL_ABSTAIN_THRESHOLD": "0.52"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SETTINGS_KV",
+      "id": "30555e68e86d4239b7a853586a52a7e1"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-19-auth-dev",
+      "database_id": "c14b17f1-45f4-4142-8220-06f9e9eee498",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // One Durable Object per signed-in user holds the draft order and the
+  // write-tool rate-limit counter. `migrations` is top-level and shared across
+  // environments for the `UserState` class.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UserState"]
+    }
+  ],
+  // Each environment uses its own queue names because a Cloudflare Queue
+  // allows only one consumer.
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS_QUEUE",
+        "queue": "order-imports-step-19"
+      },
+      {
+        "binding": "EVENTS_QUEUE",
+        "queue": "events-step-19"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "order-imports-step-19",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "order-imports-step-19-dlq",
+        "retry_delay": 30
+      },
+      {
+        "queue": "events-step-19",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 3,
+        "dead_letter_queue": "events-step-19-dlq",
+        "retry_delay": 15
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "generate-sales-report-dev",
+      "binding": "SALES_REPORT_WORKFLOW",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ],
+  // Dev Hyperdrive configs point at the Neon `step-19` branch. Caching is
+  // disabled on every Hyperdrive config so business data is never served stale.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "13861d5ccb24480e9bcd39f2c5c064da"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "d33c22b21df84db293cd945d8e4c27b3"
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "learn-mcp-step-19-dev",
+      "vars": {
+        "ENVIRONMENT": "dev",
+        "EMBEDDING_MODE": "workers_ai",
+        "EMBEDDING_MODEL": "@cf/baai/bge-m3",
+        "RETRIEVAL_ABSTAIN_THRESHOLD": "0.52"
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "kv_namespaces": [
+        {
+          "binding": "SETTINGS_KV",
+          "id": "30555e68e86d4239b7a853586a52a7e1"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-19-auth-dev",
+          "database_id": "c14b17f1-45f4-4142-8220-06f9e9eee498",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS_QUEUE",
+            "queue": "order-imports-step-18"
+          },
+          {
+            "binding": "EVENTS_QUEUE",
+            "queue": "events-step-18"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "order-imports-step-18",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "order-imports-step-18-dlq",
+            "retry_delay": 30
+          },
+          {
+            "queue": "events-step-18",
+            "max_batch_size": 10,
+            "max_batch_timeout": 2,
+            "max_retries": 3,
+            "dead_letter_queue": "events-step-18-dlq",
+            "retry_delay": 15
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "generate-sales-report-dev",
+          "binding": "SALES_REPORT_WORKFLOW",
+          "class_name": "GenerateSalesReportWorkflow"
+        }
+      ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "92d53f2554ab43f99f177bf01ff01db8"
+        },
+        {
+          "binding": "HYPERDRIVE_ENTERPRISE",
+          "id": "d33c22b21df84db293cd945d8e4c27b3"
+        }
+      ]
+    },
+    "staging": {
+      "name": "learn-mcp-step-19-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "EMBEDDING_MODE": "workers_ai",
+        "EMBEDDING_MODEL": "@cf/baai/bge-m3",
+        "RETRIEVAL_ABSTAIN_THRESHOLD": "0.52"
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "kv_namespaces": [
+        {
+          "binding": "SETTINGS_KV",
+          "id": "7543fec0a2364f01aa848e5fc8d86356"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-19-auth-staging",
+          "database_id": "1f1798f5-e5f3-4a97-8704-85b0d536ef87",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS_QUEUE",
+            "queue": "order-imports-step-19-staging"
+          },
+          {
+            "binding": "EVENTS_QUEUE",
+            "queue": "events-step-19-staging"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "order-imports-step-19-staging",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "order-imports-step-19-staging-dlq",
+            "retry_delay": 30
+          },
+          {
+            "queue": "events-step-19-staging",
+            "max_batch_size": 10,
+            "max_batch_timeout": 2,
+            "max_retries": 3,
+            "dead_letter_queue": "events-step-19-staging-dlq",
+            "retry_delay": 15
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "generate-sales-report-staging",
+          "binding": "SALES_REPORT_WORKFLOW",
+          "class_name": "GenerateSalesReportWorkflow"
+        }
+      ],
+      // Point staging Hyperdrive config at the Neon `step-19-staging` branch.
+      // (`HYPERDRIVE_ENTERPRISE` is omitted to stay within Cloudflare's 10-config
+      // limit; `src/db/router.ts` falls back to the `ENTERPRISE_DATABASE_URL` secret.)
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "b8f5b14798b5499abc5911522a26f07e"
+        }
+      ]
+    },
+    "production": {
+      "name": "learn-mcp-step-19-production",
+      // Replace with your Cloudflare-managed custom domain before deploying production.
+      // Custom domains automatically provision DNS and TLS certificates on Cloudflare.
+      // "routes": [
+      //   {
+      //     "pattern": "mcp.yourdomain.com",
+      //     "custom_domain": true
+      //   }
+      // ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "EMBEDDING_MODE": "workers_ai",
+        "EMBEDDING_MODEL": "@cf/baai/bge-m3",
+        "RETRIEVAL_ABSTAIN_THRESHOLD": "0.52"
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "kv_namespaces": [
+        {
+          "binding": "SETTINGS_KV",
+          "id": "8e8d86a9ca6945dcbd158a484b4e4009"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-19-auth-production",
+          "database_id": "35408b93-51e6-43a3-8205-c0453357c434",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS_QUEUE",
+            "queue": "order-imports-step-19-production"
+          },
+          {
+            "binding": "EVENTS_QUEUE",
+            "queue": "events-step-19-production"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "order-imports-step-19-production",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "order-imports-step-19-production-dlq",
+            "retry_delay": 30
+          },
+          {
+            "queue": "events-step-19-production",
+            "max_batch_size": 10,
+            "max_batch_timeout": 2,
+            "max_retries": 3,
+            "dead_letter_queue": "events-step-19-production-dlq",
+            "retry_delay": 15
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "generate-sales-report-production",
+          "binding": "SALES_REPORT_WORKFLOW",
+          "class_name": "GenerateSalesReportWorkflow"
+        }
+      ],
+      // Point production Hyperdrive config at the Neon `step-19` branch.
+      // (`HYPERDRIVE_ENTERPRISE` is omitted to stay within Cloudflare's 10-config
+      // limit; `src/db/router.ts` falls back to the `ENTERPRISE_DATABASE_URL` secret.)
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "13861d5ccb24480e9bcd39f2c5c064da"
+        }
+      ]
+    }
+  }
+}
