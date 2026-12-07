@@ -1,0 +1,31 @@
+:root {
+  --ink: var(--color-text-primary, #1a1f2b);
+  --sub: var(--color-text-secondary, #5f6b7a);
+  --line: var(--color-border-default, #dde3ea);
+  --surface: var(--color-surface-secondary, rgba(127,127,127,0.06));
+  --accent: var(--color-accent-primary, #2563eb);
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --radius: var(--border-radius-md, 10px);
+  color-scheme: light dark;
+}
+html, body { margin: 0; padding: 0; background: transparent; color: var(--ink); font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+#root { padding: 12px; }
+.panel { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.header { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.header h1 { margin: 0; font-size: 15px; font-weight: 650; }
+.meta { color: var(--sub); font-size: 12px; margin-top: 2px; }
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.total { background: var(--surface); border-radius: 8px; padding: 10px; }
+.total .label { color: var(--sub); font-size: 12px; }
+.total .value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.chart { padding: 14px; }
+.row { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 110px; gap: 10px; align-items: center; margin-bottom: 10px; }
+.row:last-child { margin-bottom: 0; }
+.name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: var(--surface); border-radius: 999px; height: 10px; overflow: hidden; border: 1px solid var(--line); }
+.bar { height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, white)); border-radius: 999px; min-width: 2px; }
+.value { text-align: right; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.empty, .error, .loading { padding: 20px 14px; color: var(--sub); }
+.error { color: #b42318; }
+:root.dark .error { color: #f87171; }
+@media (max-width: 640px) { .totals { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; gap: 4px; margin-bottom: 14px; } .value { text-align: left; } }
