@@ -1,0 +1,91 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-14",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SETTINGS_KV",
+      "id": "30555e68e86d4239b7a853586a52a7e1"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "c14b17f1-45f4-4142-8220-06f9e9eee498",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // One durable object per signed-in user holds the draft order and the
+  // write-tool rate-limit counter. `new_sqlite_classes` uses SQLite-backed
+  // storage, which is the current default for new Durable Object classes.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UserState"]
+    }
+  ],
+  // Queue producer: tools send import batches here and return immediately.
+  // Queue consumer: the same Worker processes batches in the background with
+  // retries and a dead-letter queue for messages that keep failing.
+  //
+  // Step 14 uses its own queue names. A Cloudflare queue allows only one
+  // consumer, so reusing step 13's `order-imports-step-13` queue would make
+  // step 13's Worker consume (and write) step 14's imports.
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS_QUEUE",
+        "queue": "order-imports-step-14"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "order-imports-step-14",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "order-imports-step-14-dlq",
+        "retry_delay": 30
+      }
+    ]
+  },
+  // Step 13 adds one durable job with ordered steps, sleeps and an approval
+  // wait. Workflows stores each step's result, so a restart resumes the report
+  // instead of rebuilding it. The class is exported from src/index.ts.
+  "workflows": [
+    {
+      "name": "generate-sales-report",
+      "binding": "SALES_REPORT_WORKFLOW",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ],
+  // Both configs point at the Neon `step-13` branch (reused with additive
+  // migration 0011). Caching is disabled on both configs (business data must
+  // not be served stale).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "92d53f2554ab43f99f177bf01ff01db8"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "d33c22b21df84db293cd945d8e4c27b3"
+    }
+  ]
+}
