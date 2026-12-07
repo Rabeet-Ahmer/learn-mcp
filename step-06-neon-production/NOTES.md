@@ -2,7 +2,7 @@
 
 # Step 06: Production Data Tools on Neon: Hyperdrive, Writes and Row-Level Security — Notes
 
-**Done when:** `list_orders`, `get_sales_summary`, and `create_order` run through Cloudflare Hyperdrive (query caching disabled) as the least-privilege `stockroom_connector` role inside `forTenant(ctx, fn)`, forced row-level security is enabled on every business table, and both the Vitest suite and the live RLS data matrix (including the three planted-bug checks) pass.
+> **Hyperdrive Sharing Note:** Because Cloudflare's free tier allows at most 10 Hyperdrive configs per account, this step's original Hyperdrive config was later removed and `wrangler.jsonc` was updated to share the active `step-13` `HYPERDRIVE` config (with caching disabled) so the live Worker stays operational.
 
 ---
 
