@@ -1,6 +1,6 @@
 **Live MCP URL:** https://learn-mcp-step-15.rabeetdev.workers.dev/mcp
 
-**Project Defence:** _Add your Loom / video link here before submitting._
+**Project Defence:** [Video recording](https://drive.google.com/file/d/1A9OVwPmfNPHRlGNN28wFm5PC3lb0gFGI/view?usp=sharing)
 
 # Step 15: Events — Notes
 
