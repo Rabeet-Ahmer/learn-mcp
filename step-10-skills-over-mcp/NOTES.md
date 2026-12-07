@@ -1,4 +1,6 @@
-**Live MCP URL:** https://learn-mcp-step-10.rabeetdev.workers.dev/mcp
+**Live MCP URL:** https://learn-mcp-step-10.rabeetdev.workers.dev/mcp 
+
+**Project Defence:** [Video Recording](https://drive.google.com/file/d/1paExMWkoaw6EY0y-1LAMIBJUgSljj7dO/view?usp=sharing)
 
 # Step 10: Skills over MCP — Notes
 
