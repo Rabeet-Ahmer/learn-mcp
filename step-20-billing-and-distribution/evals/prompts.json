@@ -1,0 +1,185 @@
+[
+  {
+    "id": "dash-01",
+    "role": "sales_manager",
+    "prompt": "How did we do last quarter? Give me a quick KPI snapshot against our sales target.",
+    "expectedTool": "get_sales_kpis",
+    "expectedArguments": {},
+    "expectedWidget": "ui://stockroom/kpi-card.html",
+    "notes": "Executive KPI snapshot with target attainment and active draft summary."
+  },
+  {
+    "id": "dash-02",
+    "role": "sales_manager",
+    "prompt": "What are our headline revenue, order count, and average order value this month?",
+    "expectedTool": "get_sales_kpis",
+    "expectedArguments": {},
+    "expectedWidget": "ui://stockroom/kpi-card.html",
+    "notes": "Headline KPIs without requesting a chart or table."
+  },
+  {
+    "id": "dash-03",
+    "role": "sales_manager",
+    "prompt": "Chart our monthly sales revenue trend for the last quarter.",
+    "expectedTool": "get_sales_summary",
+    "expectedArguments": { "groupBy": "month" },
+    "expectedWidget": "ui://stockroom/sales-chart.html",
+    "notes": "Monthly trend chart via SalesChart widget."
+  },
+  {
+    "id": "dash-04",
+    "role": "sales_manager",
+    "prompt": "Which products drove the most revenue this year? Show a breakdown chart.",
+    "expectedTool": "get_sales_summary",
+    "expectedArguments": { "groupBy": "product" },
+    "expectedWidget": "ui://stockroom/sales-chart.html",
+    "notes": "Product revenue breakdown via SalesChart."
+  },
+  {
+    "id": "dash-05",
+    "role": "sales_manager",
+    "prompt": "Compare our top 5 customers by total spend.",
+    "expectedTool": "get_sales_summary",
+    "expectedArguments": { "groupBy": "customer", "limit": 5 },
+    "expectedWidget": "ui://stockroom/sales-chart.html",
+    "notes": "Customer spend breakdown with limit=5."
+  },
+  {
+    "id": "dash-06",
+    "role": "sales_manager",
+    "prompt": "Show me recent confirmed orders from Karachi in a table.",
+    "expectedTool": "list_orders",
+    "expectedArguments": { "status": "confirmed" },
+    "expectedWidget": "ui://stockroom/orders-table.html",
+    "notes": "Filtered orders table via OrdersTable widget."
+  },
+  {
+    "id": "dash-07",
+    "role": "sales_manager",
+    "prompt": "List the last 10 pending orders so I can follow up with customers.",
+    "expectedTool": "list_orders",
+    "expectedArguments": { "status": "pending", "limit": 10 },
+    "expectedWidget": "ui://stockroom/orders-table.html",
+    "notes": "Pending orders table with explicit limit."
+  },
+  {
+    "id": "dash-08",
+    "role": "sales_staff",
+    "prompt": "Open a blank order form so I can enter a new order manually.",
+    "expectedTool": "show_order_form",
+    "expectedArguments": {},
+    "expectedWidget": "ui://stockroom/order-form.html",
+    "notes": "Blank OrderForm widget without creating an order."
+  },
+  {
+    "id": "dash-09",
+    "role": "sales_staff",
+    "prompt": "Create a confirmed order for orders@karachifoods.pk: 5 units of SKU COLD-BOX-60.",
+    "expectedTool": "create_order",
+    "expectedArguments": { "customerEmail": "orders@karachifoods.pk", "status": "confirmed" },
+    "expectedWidget": "ui://stockroom/order-form.html",
+    "notes": "Direct order creation when all arguments are provided."
+  },
+  {
+    "id": "dash-10",
+    "role": "sales_staff",
+    "prompt": "Show me what is currently in my draft order so I can review and submit it.",
+    "expectedTool": "view_draft",
+    "expectedArguments": {},
+    "expectedWidget": "ui://stockroom/order-form.html",
+    "notes": "Reads Durable Object draft and renders pre-filled OrderForm."
+  },
+  {
+    "id": "dash-11",
+    "role": "sales_staff",
+    "prompt": "Start a draft order for orders@karachifoods.pk and add 3 units of SKU COLD-BOX-60.",
+    "expectedTool": "add_to_draft",
+    "expectedArguments": {
+      "customerEmail": "orders@karachifoods.pk",
+      "items": [{ "sku": "COLD-BOX-60", "quantity": 3 }]
+    },
+    "expectedWidget": null,
+    "notes": "Multi-turn draft building in Durable Object."
+  },
+  {
+    "id": "dash-12",
+    "role": "sales_staff",
+    "prompt": "Submit my current draft order now.",
+    "expectedTool": "submit_draft",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Converts Durable Object draft into a Neon order."
+  },
+  {
+    "id": "dash-13",
+    "role": "sales_manager",
+    "prompt": "Generate a durable sales report for 2026-11-01 to 2026-11-30.",
+    "expectedTool": "generate_sales_report",
+    "expectedArguments": { "fromDate": "2026-11-01", "toDate": "2026-11-30" },
+    "expectedWidget": "ui://stockroom/task-status.html",
+    "notes": "Starts Workflow report via MCP Tasks + TaskStatus report widget."
+  },
+  {
+    "id": "dash-14",
+    "role": "sales_manager",
+    "prompt": "Check the status of sales report rep_demo123456.",
+    "expectedTool": "get_report_status",
+    "expectedArguments": { "reportId": "rep_demo123456" },
+    "expectedWidget": "ui://stockroom/task-status.html",
+    "notes": "Polls Workflow report status and renders TaskStatus report widget."
+  },
+  {
+    "id": "dash-15",
+    "role": "sales_manager",
+    "prompt": "Approve and publish sales report rep_demo123456.",
+    "expectedTool": "approve_report",
+    "expectedArguments": { "reportId": "rep_demo123456" },
+    "expectedWidget": null,
+    "notes": "Admin approval for waiting Workflow report."
+  },
+  {
+    "id": "dash-16",
+    "role": "sales_manager",
+    "prompt": "Check the progress of bulk import imp_demo123456.",
+    "expectedTool": "get_import_status",
+    "expectedArguments": { "importId": "imp_demo123456" },
+    "expectedWidget": "ui://stockroom/task-status.html",
+    "notes": "Renders Queue bulk import progress and row failures in TaskStatus."
+  },
+  {
+    "id": "dash-17",
+    "role": "sales_staff",
+    "prompt": "What cold-chain containers do we sell for transporting vaccines?",
+    "expectedTool": "find_products",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Semantic pgvector product search."
+  },
+  {
+    "id": "dash-18",
+    "role": "sales_staff",
+    "prompt": "What is our company refund and return policy for damaged cold-chain shipments?",
+    "expectedTool": "search_sales_policy",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Policy retrieval with citations or abstention."
+  },
+  {
+    "id": "dash-19",
+    "role": "sales_staff",
+    "prompt": "What are our company's current currency, fiscal year start, and sales threshold settings?",
+    "expectedTool": "get_company_settings",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Reads per-company settings from KV."
+  },
+  {
+    "id": "dash-20",
+    "role": "sales_manager",
+    "prompt": "Show me recent order and sales threshold events for our company.",
+    "expectedTool": "list_recent_events",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Lists recent tenant-scoped domain events."
+  }
+]
