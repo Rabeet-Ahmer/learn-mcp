@@ -1,0 +1,50 @@
+# Required in local development (.dev.vars) and production (`wrangler secret put BETTER_AUTH_SECRET`).
+# Generate a strong random value (32+ bytes), e.g.:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+BETTER_AUTH_SECRET=replace-with-32-byte-random-secret
+
+# HMAC key used to seal stateless elicitation requestState and two-call confirmation tokens.
+# Set in production via `wrangler secret put CONFIRMATION_HMAC_SECRET`.
+CONFIRMATION_HMAC_SECRET=replace-with-another-32-byte-random-secret
+
+# Optional override for the canonical auth base URL (defaults to the incoming request origin).
+# BETTER_AUTH_URL=http://localhost:8787
+
+# Owner-role Neon Postgres connection string for the shared database (`neondb` on branch `step-18`).
+# Used ONLY by local CLI scripts (`npm run db:migrate`, `npm run db:migrate:all`, `npm run db:seed`, `npm run db:setup-role`, `npm run embed`).
+# NEVER deploy the owner-role URL to Cloudflare Workers or Hyperdrive!
+DATABASE_URL=postgresql://neondb_owner:password@ep-step15-example.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+
+# Owner-role Neon Postgres connection string for the dedicated enterprise database (`stockroom_enterprise` on branch `step-18`).
+ENTERPRISE_DATABASE_URL=postgresql://neondb_owner:password@ep-step15-example.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
+
+# Least-privilege connector role (`stockroom_connector`, no BYPASSRLS, no DDL).
+# Used by `wrangler dev` via Hyperdrive's local override and by live RLS/tenancy checks.
+CONNECTOR_DATABASE_URL=postgresql://stockroom_connector:password@ep-step15-example.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+ENTERPRISE_CONNECTOR_DATABASE_URL=postgresql://stockroom_connector:password@ep-step15-example.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:password@ep-step15-example.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://stockroom_connector:password@ep-step15-example.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
+
+# Embeddings: Workers AI in dev/prod, deterministic in CI/tests.
+EMBEDDING_MODE=workers_ai
+EMBEDDING_MODEL=@cf/baai/bge-m3
+RETRIEVAL_ABSTAIN_THRESHOLD=0.52
+
+# Workers AI REST credentials, used ONLY by local CLI scripts (`npm run embed`,
+# `npm run eval:retrieval`) because they cannot use the Worker's `AI` binding.
+# The deployed Worker uses the binding and does not need these.
+# Create a token with Workers AI: Read permission and keep it in .dev.vars only.
+CLOUDFLARE_ACCOUNT_ID=replace-with-your-cloudflare-account-id
+CLOUDFLARE_API_TOKEN=replace-with-a-workers-ai-read-token
+
+# Optional: automated MCP tool selection evals (`npm run evals`) against your staging/live server.
+# Supports free endpoints (Cloudflare Workers AI via CLOUDFLARE_ACCOUNT_ID+CLOUDFLARE_API_TOKEN above,
+# local Ollama via OLLAMA_MODEL=llama3.1, or Groq/OpenRouter/Gemini via EVAL_API_URL+EVAL_API_KEY+EVAL_MODEL)
+# as well as Anthropic's MCP connector (ANTHROPIC_API_KEY).
+MCP_SERVER_URL=https://learn-mcp-step-18.your-subdomain.workers.dev/mcp
+MCP_ACCESS_TOKEN=replace-with-an-oauth-bearer-token-if-required
+# OLLAMA_MODEL=llama3.1
+# EVAL_API_URL=https://api.groq.com/openai/v1
+# EVAL_API_KEY=replace-with-your-free-groq-or-openrouter-key
+# EVAL_MODEL=llama-3.3-70b-versatile
+# ANTHROPIC_API_KEY=replace-with-your-anthropic-api-key
