@@ -1,6 +1,8 @@
 **Live `/mcp` URL:** https://learn-mcp-step-18-production.rabeetdev.workers.dev/mcp  
 **Staging `/mcp` URL:** https://learn-mcp-step-18-staging.rabeetdev.workers.dev/mcp
 
+**Project Defence:** [Video recording](https://drive.google.com/file/d/1vaJoDSBgslTJPRoaRsoZAE-Ng4dbOgl-/view?usp=sharing)
+
 # Step 18: Deploying and Testing on claude.ai, Claude Desktop and ChatGPT — Notes
 
 ## What I Built
