@@ -1,0 +1,275 @@
+[
+  {
+    "id": "eval-01",
+    "role": "sales_manager",
+    "prompt": "Show me our recent confirmed orders from Karachi in a table.",
+    "expectedTool": "list_orders",
+    "expectedArguments": { "status": "confirmed" },
+    "expectedWidget": "ui://stockroom/orders-table.html",
+    "notes": "Should pick list_orders (OrdersTable widget), not get_sales_summary."
+  },
+  {
+    "id": "eval-02",
+    "role": "sales_manager",
+    "prompt": "List the last 10 pending orders so I can follow up with customers.",
+    "expectedTool": "list_orders",
+    "expectedArguments": { "status": "pending", "limit": 10 },
+    "expectedWidget": "ui://stockroom/orders-table.html",
+    "notes": "Tests status and limit argument extraction."
+  },
+  {
+    "id": "eval-03",
+    "role": "sales_manager",
+    "prompt": "Chart our monthly sales revenue for the last quarter.",
+    "expectedTool": "get_sales_summary",
+    "expectedArguments": { "groupBy": "month" },
+    "expectedWidget": "ui://stockroom/sales-chart.html",
+    "notes": "Should pick get_sales_summary (SalesChart widget) with groupBy=month."
+  },
+  {
+    "id": "eval-04",
+    "role": "sales_manager",
+    "prompt": "Break down total revenue by product so we can see our top sellers.",
+    "expectedTool": "get_sales_summary",
+    "expectedArguments": { "groupBy": "product" },
+    "expectedWidget": "ui://stockroom/sales-chart.html",
+    "notes": "Tests groupBy=product on SalesChart."
+  },
+  {
+    "id": "eval-05",
+    "role": "sales_staff",
+    "prompt": "Open a blank order form so I can enter a new order manually.",
+    "expectedTool": "show_order_form",
+    "expectedArguments": {},
+    "expectedWidget": "ui://stockroom/order-form.html",
+    "notes": "Must call show_order_form rather than create_order when no customer/items are provided."
+  },
+  {
+    "id": "eval-06",
+    "role": "sales_staff",
+    "prompt": "Create a confirmed order for orders@karachifoods.pk: 5 units of SKU COLD-BOX-60.",
+    "expectedTool": "create_order",
+    "expectedArguments": { "customerEmail": "orders@karachifoods.pk", "status": "confirmed" },
+    "expectedWidget": "ui://stockroom/order-form.html",
+    "notes": "Complete order details in one message should call create_order."
+  },
+  {
+    "id": "eval-07",
+    "role": "sales_staff",
+    "prompt": "Start a draft order for orders@karachifoods.pk and add 3 units of SKU COLD-BOX-60.",
+    "expectedTool": "add_to_draft",
+    "expectedArguments": {
+      "customerEmail": "orders@karachifoods.pk",
+      "items": [{ "sku": "COLD-BOX-60", "quantity": 3 }]
+    },
+    "expectedWidget": null,
+    "notes": "Multi-turn draft building should use add_to_draft, not create_order."
+  },
+  {
+    "id": "eval-08",
+    "role": "sales_staff",
+    "prompt": "Show me what is currently in my draft order.",
+    "expectedTool": "view_draft",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Read-only draft inspection."
+  },
+  {
+    "id": "eval-09",
+    "role": "sales_staff",
+    "prompt": "Submit my current draft order now.",
+    "expectedTool": "submit_draft",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Persists the Durable Object draft as a real order."
+  },
+  {
+    "id": "eval-10",
+    "role": "sales_staff",
+    "prompt": "Clear my draft order and start fresh.",
+    "expectedTool": "clear_draft",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Destructive draft action with confirmation."
+  },
+  {
+    "id": "eval-11",
+    "role": "sales_staff",
+    "prompt": "What cold-chain containers do we sell for transporting vaccines?",
+    "expectedTool": "find_products",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Semantic/exact product catalog search."
+  },
+  {
+    "id": "eval-12",
+    "role": "sales_staff",
+    "prompt": "Look up product SKU COLD-VAC-25 in our catalog.",
+    "expectedTool": "find_products",
+    "expectedArguments": { "query": "COLD-VAC-25" },
+    "expectedWidget": null,
+    "notes": "Exact SKU lookup via find_products."
+  },
+  {
+    "id": "eval-13",
+    "role": "sales_staff",
+    "prompt": "What is our company refund and return policy for damaged cold-chain shipments?",
+    "expectedTool": "search_sales_policy",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Policy retrieval with citations or abstention."
+  },
+  {
+    "id": "eval-14",
+    "role": "sales_manager",
+    "prompt": "Add a new sales policy document titled 'Ramadan Delivery SLA' with our updated cutoff times.",
+    "expectedTool": "add_policy_document",
+    "expectedArguments": { "title": "Ramadan Delivery SLA" },
+    "expectedWidget": null,
+    "notes": "Admin-only policy indexing tool."
+  },
+  {
+    "id": "eval-15",
+    "role": "sales_manager",
+    "prompt": "Show me the database tables and columns in our sales schema.",
+    "expectedTool": "describe_schema",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Read-only schema inspection."
+  },
+  {
+    "id": "eval-16",
+    "role": "sales_manager",
+    "prompt": "Answer the business question: what is our monthly revenue trend?",
+    "expectedTool": "answer_business_question",
+    "expectedArguments": { "question": "monthly_revenue" },
+    "expectedWidget": null,
+    "notes": "Structured SQL business question tool."
+  },
+  {
+    "id": "eval-17",
+    "role": "sales_manager",
+    "prompt": "Compare the flat staging table design against our normalized customer cities table.",
+    "expectedTool": "compare_designs",
+    "expectedArguments": { "comparison": "customer_cities" },
+    "expectedWidget": null,
+    "notes": "Normalization comparison tool."
+  },
+  {
+    "id": "eval-18",
+    "role": "sales_manager",
+    "prompt": "Bulk import these CSV orders in the background:\ncustomer_email,sku,quantity,order_date,status,order_ref\norders@karachifoods.pk,COLD-BOX-60,2,2026-12-01,confirmed,IMP-101",
+    "expectedTool": "bulk_import_orders",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Queues CSV import via Cloudflare Queues."
+  },
+  {
+    "id": "eval-19",
+    "role": "sales_manager",
+    "prompt": "Check the progress of bulk import imp_demo123456.",
+    "expectedTool": "get_import_status",
+    "expectedArguments": { "importId": "imp_demo123456" },
+    "expectedWidget": null,
+    "notes": "Checks queued import status."
+  },
+  {
+    "id": "eval-20",
+    "role": "sales_manager",
+    "prompt": "Generate a durable sales report for 2026-11-01 to 2026-11-30.",
+    "expectedTool": "generate_sales_report",
+    "expectedArguments": { "fromDate": "2026-11-01", "toDate": "2026-11-30" },
+    "expectedWidget": "ui://stockroom/task-status.html",
+    "notes": "Should prefer generate_sales_report (MCP Tasks + TaskStatus widget) over start_sales_report."
+  },
+  {
+    "id": "eval-21",
+    "role": "sales_manager",
+    "prompt": "Check the status of sales report rep_demo123456.",
+    "expectedTool": "get_report_status",
+    "expectedArguments": { "reportId": "rep_demo123456" },
+    "expectedWidget": null,
+    "notes": "Checks workflow report status."
+  },
+  {
+    "id": "eval-22",
+    "role": "sales_manager",
+    "prompt": "Approve and publish sales report rep_demo123456.",
+    "expectedTool": "approve_report",
+    "expectedArguments": { "reportId": "rep_demo123456" },
+    "expectedWidget": null,
+    "notes": "Admin approval for a waiting report workflow."
+  },
+  {
+    "id": "eval-23",
+    "role": "sales_manager",
+    "prompt": "Show me recent order and sales threshold events for our company.",
+    "expectedTool": "list_recent_events",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Fallback polling tool for MCP Events."
+  },
+  {
+    "id": "eval-24",
+    "role": "sales_staff",
+    "prompt": "Which companies do I belong to and which company is active right now?",
+    "expectedTool": "list_my_companies",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Lists caller's company memberships."
+  },
+  {
+    "id": "eval-25",
+    "role": "sales_manager",
+    "prompt": "List all team members in our company and their roles.",
+    "expectedTool": "list_company_members",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Lists active company members."
+  },
+  {
+    "id": "eval-26",
+    "role": "sales_staff",
+    "prompt": "What are our company's current currency, fiscal year start, and sales threshold settings?",
+    "expectedTool": "get_company_settings",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Reads per-company settings from KV."
+  },
+  {
+    "id": "eval-27",
+    "role": "sales_manager",
+    "prompt": "Update our company sales threshold to 500000.",
+    "expectedTool": "update_company_settings",
+    "expectedArguments": { "salesThreshold": 500000 },
+    "expectedWidget": null,
+    "notes": "Admin-only company settings update."
+  },
+  {
+    "id": "eval-28",
+    "role": "sales_manager",
+    "prompt": "Update our company sales playbook to mention a 10% volume discount on 20+ units.",
+    "expectedTool": "update_company_playbook",
+    "expectedArguments": {},
+    "expectedWidget": null,
+    "notes": "Updates per-company skill playbook."
+  },
+  {
+    "id": "eval-29",
+    "role": "sales_manager",
+    "prompt": "Invite sara@distributor.pk to our company as a member.",
+    "expectedTool": "invite_member",
+    "expectedArguments": { "email": "sara@distributor.pk", "role": "member" },
+    "expectedWidget": null,
+    "notes": "Admin-only member invite."
+  },
+  {
+    "id": "eval-30",
+    "role": "sales_manager",
+    "prompt": "Remove user usr_former_staff from our company.",
+    "expectedTool": "remove_member",
+    "expectedArguments": { "memberId": "usr_former_staff" },
+    "expectedWidget": null,
+    "notes": "Destructive admin-only member removal."
+  }
+]

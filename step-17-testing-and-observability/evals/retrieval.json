@@ -1,0 +1,112 @@
+{
+  "model": "@cf/baai/bge-m3",
+  "dimensions": 1024,
+  "topK": 3,
+  "abstainThreshold": 0.52,
+  "testAbstainThreshold": 0.4,
+  "minFoundInTopThree": 1,
+  "minCorrectAbstentions": 1,
+  "minProductMeaningFound": 0.75,
+  "minProductCodesFound": 1,
+  "companies": [
+    {
+      "key": "shared",
+      "questions": [
+        {
+          "question": "What is the biggest discount I can give a brand-new buyer?",
+          "expected": { "documentId": "discount-policy", "line": 2 }
+        },
+        {
+          "question": "Can I stack a discount with free delivery?",
+          "expected": { "documentId": "discount-policy", "line": 3 }
+        },
+        {
+          "question": "How long do opened items stay returnable?",
+          "expected": { "documentId": "returns-policy", "line": 2 }
+        },
+        {
+          "question": "Who pays shipping when the wrong product arrives?",
+          "expected": { "documentId": "returns-policy", "line": 3 }
+        },
+        {
+          "question": "When can a customer get net 30 payment terms?",
+          "expected": { "documentId": "credit-terms", "line": 2 }
+        },
+        {
+          "question": "Do you repair laptops and other electronics?",
+          "expected": "abstain"
+        }
+      ],
+      "productQuestions": [
+        {
+          "question": "What can I use to keep vaccines cold on the way to a clinic?",
+          "expectedSku": "COLD-VAC-25"
+        },
+        {
+          "question": "I need something to display chilled dairy in my shop.",
+          "expectedSku": "COLD-DISP-1"
+        },
+        {
+          "question": "What do you have for storing a lot of perishable goods in a warehouse?",
+          "expectedSku": "COLD-ROOM-8"
+        },
+        {
+          "question": "I need a portable box for transporting chilled medicines.",
+          "expectedSku": "COLD-BOX-60"
+        }
+      ]
+    },
+    {
+      "key": "enterprise",
+      "questions": [
+        {
+          "question": "What is the highest discount allowed for a brand-new buyer?",
+          "expected": { "documentId": "discount-policy", "line": 2 }
+        },
+        {
+          "question": "Can promotions go above the normal discount ceiling?",
+          "expected": { "documentId": "discount-policy", "line": 4 }
+        },
+        {
+          "question": "What is the return window for unopened goods?",
+          "expected": { "documentId": "returns-policy", "line": 1 }
+        },
+        {
+          "question": "Are cold-chain items returnable after delivery?",
+          "expected": { "documentId": "returns-policy", "line": 4 }
+        },
+        {
+          "question": "What is the default credit cap before finance approval?",
+          "expected": { "documentId": "credit-terms", "line": 3 }
+        },
+        {
+          "question": "Do you offer in-store haircuts or beauty services?",
+          "expected": "abstain"
+        }
+      ],
+      "productQuestions": [
+        {
+          "question": "Something for keeping vaccines cold while moving them.",
+          "expectedSku": "ENT-VACCINE-40"
+        },
+        {
+          "question": "Do you have a freezer I can transport frozen food in?",
+          "expectedSku": "ENT-FREEZER-9"
+        },
+        {
+          "question": "I need a large cold room for my distribution centre.",
+          "expectedSku": "ENT-COLDROOM-20"
+        },
+        {
+          "question": "What do you have to display chilled dairy in a retail shop?",
+          "expectedSku": "ENT-DISPLAY-2"
+        }
+      ]
+    }
+  ],
+  "productCodeQuestions": [
+    { "question": "COLD-VAC-25", "expectedSku": "COLD-VAC-25" },
+    { "question": "SKU COLD-DISP-1", "expectedSku": "COLD-DISP-1" },
+    { "question": "ENT-FREEZER-9", "expectedSku": "ENT-FREEZER-9" }
+  ]
+}
