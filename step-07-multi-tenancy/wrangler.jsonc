@@ -23,11 +23,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "e76eeb0b249e4fa5a4653c2fee983071"
+      "id": "92d53f2554ab43f99f177bf01ff01db8"
     },
     {
       "binding": "HYPERDRIVE_ENTERPRISE",
-      "id": "0551ad65112e4a9d9970ad9d9c700a00"
+      "id": "d33c22b21df84db293cd945d8e4c27b3"
     }
   ]
 }

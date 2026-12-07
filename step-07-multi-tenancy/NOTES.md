@@ -18,7 +18,7 @@
    - `shared` companies write/read rows in `neondb` on branch `step-07`.
    - `enterprise` companies write/read rows in `stockroom_enterprise` on branch `step-07`.
    - You can verify directly with `psql` or Neon SQL Editor by checking `SELECT org_id, currency, approval_limit_cents FROM company_settings;` in each database — each company's row appears only in its assigned database.
-3. **Hyperdrive Configs:** `wrangler.jsonc` binds `HYPERDRIVE` to `neondb` and `HYPERDRIVE_ENTERPRISE` to `stockroom_enterprise`, both with `caching-disabled=true` so RLS transactions never serve stale cross-tenant reads.
+3. **Hyperdrive Configs:** `wrangler.jsonc` binds `HYPERDRIVE` to `neondb` and `HYPERDRIVE_ENTERPRISE` to `stockroom_enterprise`, both with `caching-disabled=true` so RLS transactions never serve stale cross-tenant reads. *(Note: Due to Cloudflare's 10-config Hyperdrive free-tier limit, `wrangler.jsonc` was later updated to share the active `step-13` `HYPERDRIVE` and `HYPERDRIVE_ENTERPRISE` configs so the live Worker stays operational.)*
 
 ## Verification Results
 
