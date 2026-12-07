@@ -1,0 +1,218 @@
+name: Step 18 CI/CD (Tests, Staging, Eval Gate & Production)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "step-17-testing-and-observability/**"
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-step-17:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck (widgets, skills, wrangler types, tsc)
+        run: npm run typecheck
+
+      - name: Run Workers Vitest suite (unit, integration, cross-tenant isolation) & retrieval evals
+        run: npm test
+
+      - name: Validate 30-prompt MCP eval manifest
+        run: npm run evals -- --validate
+
+  verify-step-18:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck (widgets, skills, wrangler types, tsc)
+        run: npm run typecheck
+
+      - name: Run Workers Vitest suite (unit, integration, cross-tenant isolation) & retrieval evals
+        run: npm test
+
+      - name: Validate 30-prompt MCP eval manifest
+        run: npm run evals -- --validate
+
+  deploy-staging:
+    needs: verify-step-18
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_BASE_URL }}
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply D1 auth migrations (staging)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run db:migrate:d1:staging
+
+      - name: Deploy to staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:staging
+
+      - name: Smoke check staging /mcp and OAuth metadata
+        env:
+          STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+        run: |
+          if [ -z "$STAGING_BASE_URL" ]; then
+            echo "STAGING_BASE_URL repository/environment variable is not set."
+            exit 1
+          fi
+          meta_code=$(curl -s -o /dev/null -w "%{http_code}" "${STAGING_BASE_URL}/.well-known/oauth-protected-resource/mcp")
+          echo "OAuth protected resource metadata status: $meta_code"
+          [ "$meta_code" = "200" ]
+          mcp_code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${STAGING_BASE_URL}/mcp" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
+          echo "Unauthenticated /mcp status: $mcp_code"
+          [ "$mcp_code" = "401" ]
+
+  eval-staging:
+    needs: deploy-staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run 30-prompt MCP evals against staging (blocks release if pass rate < 85%)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_SERVER_URL: ${{ vars.STAGING_BASE_URL }}/mcp
+          MCP_ACCESS_TOKEN: ${{ secrets.STAGING_MCP_ACCESS_TOKEN }}
+          EVAL_MIN_PASS_RATE: "85"
+        run: npm run evals -- --require-api --min-pass-rate 85
+
+      - name: Upload staging eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-eval-results
+          path: step-18-deploy-and-test/evals/results.md
+          if-no-files-found: warn
+
+  deploy-production:
+    needs: [verify-step-18, deploy-staging, eval-staging]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Configure "Required reviewers" on the GitHub `production` environment
+    # so a human must approve before production deploys.
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_BASE_URL }}
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply D1 auth migrations (production)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run db:migrate:d1:production
+
+      - name: Deploy to production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:production
+
+      - name: Smoke check production /mcp and OAuth metadata
+        env:
+          PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+        run: |
+          if [ -z "$PRODUCTION_BASE_URL" ]; then
+            echo "PRODUCTION_BASE_URL repository/environment variable is not set."
+            exit 1
+          fi
+          meta_code=$(curl -s -o /dev/null -w "%{http_code}" "${PRODUCTION_BASE_URL}/.well-known/oauth-protected-resource/mcp")
+          echo "OAuth protected resource metadata status: $meta_code"
+          [ "$meta_code" = "200" ]
+          mcp_code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${PRODUCTION_BASE_URL}/mcp" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
+          echo "Unauthenticated /mcp status: $mcp_code"
+          [ "$mcp_code" = "401" ]
