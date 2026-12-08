@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "learn-mcp-step-18",
   "main": "src/index.ts",
-  "compatibility_date": "2026-12-05",
+  "compatibility_date": "2026-12-04",
   "compatibility_flags": [
     "global_fetch_strictly_public"
   ],
