@@ -1,0 +1,136 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  },
+  "vars": {
+    "ENVIRONMENT": "dev",
+    "EMBEDDING_MODE": "workers_ai",
+    "EMBEDDING_MODEL": "@cf/baai/bge-m3",
+    "RETRIEVAL_ABSTAIN_THRESHOLD": "0.52"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-21-auth-dev",
+      "database_id": "e6be0e61-07c0-470b-b840-3fdb909ce310",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // One Durable Object per signed-in user holds the purchase-order draft and
+  // the write-tool rate-limit counter.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UserState"]
+    }
+  ],
+  // Dev Hyperdrive config points at the Neon `step-21` branch. Caching is
+  // disabled so inventory and purchase-order data is never served stale.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "32e6e76912114fd29b9a1619c5760f64"
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "learn-mcp-step-21-dev",
+      "vars": {
+        "ENVIRONMENT": "dev",
+        "EMBEDDING_MODE": "workers_ai",
+        "EMBEDDING_MODEL": "@cf/baai/bge-m3",
+        "RETRIEVAL_ABSTAIN_THRESHOLD": "0.52"
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-21-auth-dev",
+          "database_id": "e6be0e61-07c0-470b-b840-3fdb909ce310",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "32e6e76912114fd29b9a1619c5760f64"
+        }
+      ]
+    },
+    "production": {
+      "name": "learn-mcp-step-21-production",
+      "vars": {
+        "ENVIRONMENT": "production",
+        "EMBEDDING_MODE": "workers_ai",
+        "EMBEDDING_MODEL": "@cf/baai/bge-m3",
+        "RETRIEVAL_ABSTAIN_THRESHOLD": "0.52"
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-21-auth-production",
+          "database_id": "26107e95-1f6d-4cdd-b0b2-fb70223fb3a7",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "2dc636d48c6b431c822a512579945ed6"
+        }
+      ]
+    }
+  }
+}
