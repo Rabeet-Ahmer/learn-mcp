@@ -1,0 +1,65 @@
+{
+  "model": "@cf/baai/bge-m3",
+  "dimensions": 1024,
+  "topK": 3,
+  "abstainThreshold": 0.52,
+  "testAbstainThreshold": 0.15,
+  "documents": [
+    {
+      "orgId": "org_stockroom_alpha",
+      "sourcePath": "suppliers/apex-terms.md",
+      "title": "Apex Packaging Master Supply Terms",
+      "body": "1. Minimum order quantity (MOQ) for insulated cartons is 50 units per SKU.\n2. Standard freight is prepaid on purchase orders above $500; orders under $500 incur a $35 flat shipping fee.\n3. Damaged or crushed cartons must be reported within 5 business days of dock receipt for full credit."
+    },
+    {
+      "orgId": "org_stockroom_alpha",
+      "sourcePath": "suppliers/delta-returns.md",
+      "title": "Delta Hardware Return & Warranty Policy",
+      "body": "1. Unopened rolls of thermal labels and tape may be returned within 30 days with a 10% restocking fee.\n2. Defective tape dispensers are replaced free of charge under a 12-month warranty."
+    },
+    {
+      "orgId": "org_stockroom_beta",
+      "sourcePath": "suppliers/metro-terms.md",
+      "title": "Metro Beverage Delivery & Return Terms",
+      "body": "1. Orders placed before 2:00 PM local time ship next business day on Metro refrigerated vans.\n2. Perishable roasted beans are final sale unless seal integrity is broken on arrival."
+    }
+  ],
+  "questions": [
+    {
+      "orgId": "org_stockroom_alpha",
+      "question": "What is the minimum order quantity MOQ for insulated cartons?",
+      "expectedSourcePath": "suppliers/apex-terms.md",
+      "expectedLine": 1
+    },
+    {
+      "orgId": "org_stockroom_alpha",
+      "question": "When is freight prepaid or charged a shipping fee on purchase orders?",
+      "expectedSourcePath": "suppliers/apex-terms.md",
+      "expectedLine": 2
+    },
+    {
+      "orgId": "org_stockroom_alpha",
+      "question": "What is the warranty on defective tape dispensers?",
+      "expectedSourcePath": "suppliers/delta-returns.md",
+      "expectedLine": 2
+    },
+    {
+      "orgId": "org_stockroom_alpha",
+      "question": "What is our company's employee vacation accrual policy?",
+      "expectedSourcePath": null,
+      "expectedLine": null
+    },
+    {
+      "orgId": "org_stockroom_beta",
+      "question": "What time must orders be placed for next business day refrigerated van shipping?",
+      "expectedSourcePath": "suppliers/metro-terms.md",
+      "expectedLine": 1
+    },
+    {
+      "orgId": "org_stockroom_beta",
+      "question": "Can we return cryptocurrency mining hardware?",
+      "expectedSourcePath": null,
+      "expectedLine": null
+    }
+  ]
+}

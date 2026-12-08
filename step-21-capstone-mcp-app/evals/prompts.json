@@ -1,0 +1,31 @@
+{
+  "product": "Stockroom Inventory",
+  "version": "1.0.0",
+  "prompts": [
+    { "id": 1, "role": "staff", "prompt": "Show me our current inventory dashboard and KPIs.", "expectedTool": "get_inventory_kpis", "expectedScreen": "kpi-dashboard" },
+    { "id": 2, "role": "staff", "prompt": "Which SKUs are running low on stock right now?", "expectedTool": "list_stock", "expectedScreen": "stock-table" },
+    { "id": 3, "role": "staff", "prompt": "Show all Packaging items in the stock table.", "expectedTool": "list_stock", "expectedScreen": "stock-table" },
+    { "id": 4, "role": "staff", "prompt": "Look up SKU BOX-12X12.", "expectedTool": "list_stock", "expectedScreen": "stock-table" },
+    { "id": 5, "role": "staff", "prompt": "Who are our approved suppliers and what are their lead times?", "expectedTool": "list_suppliers", "expectedScreen": "none" },
+    { "id": 6, "role": "staff", "prompt": "We just counted 5 extra units of TAPE-CLR-48 on shelf B. Record a stock adjustment.", "expectedTool": "record_stock_movement", "expectedScreen": "none" },
+    { "id": 7, "role": "staff", "prompt": "Deduct 10 units of BOX-12X12 for a walk-in sale.", "expectedTool": "record_stock_movement", "expectedScreen": "none" },
+    { "id": 8, "role": "staff", "prompt": "Open the reorder form so I can build a restock order.", "expectedTool": "show_reorder_form", "expectedScreen": "reorder-form" },
+    { "id": 9, "role": "staff", "prompt": "Start a purchase-order draft with supplier 1 for 100 units of BOX-12X12.", "expectedTool": "add_to_po_draft", "expectedScreen": "none" },
+    { "id": 10, "role": "staff", "prompt": "Also add 200 units of GEL-PACK-16 to my PO draft.", "expectedTool": "add_to_po_draft", "expectedScreen": "none" },
+    { "id": 11, "role": "staff", "prompt": "What is currently in my purchase-order draft?", "expectedTool": "view_po_draft", "expectedScreen": "none" },
+    { "id": 12, "role": "staff", "prompt": "Clear my purchase-order draft.", "expectedTool": "clear_po_draft", "expectedScreen": "none" },
+    { "id": 13, "role": "staff", "prompt": "What is Apex Packaging's minimum order quantity for insulated cartons?", "expectedTool": "search_supplier_terms", "expectedScreen": "none" },
+    { "id": 14, "role": "staff", "prompt": "Can we return unopened rolls of thermal labels to Delta Hardware?", "expectedTool": "search_supplier_terms", "expectedScreen": "none" },
+    { "id": 15, "role": "staff", "prompt": "What is our company's employee vacation policy?", "expectedTool": "search_supplier_terms", "expectedScreen": "none" },
+    { "id": 16, "role": "staff", "prompt": "Show me all open purchase orders.", "expectedTool": "list_purchase_orders", "expectedScreen": "po-card" },
+    { "id": 17, "role": "manager", "prompt": "Submit my active purchase-order draft.", "expectedTool": "submit_po_draft", "expectedScreen": "po-card" },
+    { "id": 18, "role": "manager", "prompt": "Create a new purchase order for supplier 2 with 40 rolls of LBL-THERM-4X6.", "expectedTool": "create_purchase_order", "expectedScreen": "po-card" },
+    { "id": 19, "role": "manager", "prompt": "Approve the submitted purchase order.", "expectedTool": "approve_purchase_order", "expectedScreen": "po-card" },
+    { "id": 20, "role": "manager", "prompt": "Mark the approved purchase order as received into stock.", "expectedTool": "receive_purchase_order", "expectedScreen": "po-card" },
+    { "id": 21, "role": "manager", "prompt": "Cancel that open purchase order.", "expectedTool": "cancel_purchase_order", "expectedScreen": "po-card" },
+    { "id": 22, "role": "manager", "prompt": "Add a new SKU FOIL-WRAP-18 (Insulated Foil Wrap, category Cold Chain, $8.50, reorder point 20, qty 50).", "expectedTool": "upsert_product", "expectedScreen": "none" },
+    { "id": 23, "role": "manager", "prompt": "Archive discontinued SKU FOIL-WRAP-18.", "expectedTool": "archive_product", "expectedScreen": "none" },
+    { "id": 24, "role": "manager", "prompt": "What plan are we on and how many monthly units have we used?", "expectedTool": "get_my_plan", "expectedScreen": "plan-usage" },
+    { "id": 25, "role": "manager", "prompt": "Upgrade our company to the Pro plan.", "expectedTool": "upgrade_plan", "expectedScreen": "plan-usage" }
+  ]
+}

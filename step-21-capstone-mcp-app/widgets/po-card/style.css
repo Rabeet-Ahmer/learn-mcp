@@ -1,0 +1,11 @@
+.po-list { display: flex; flex-direction: column; gap: 12px; }
+.po-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface); }
+.po-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.po-sub { font-size: 12px; color: var(--muted); }
+.po-right { text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.po-total { font-weight: 700; font-size: 14px; }
+.po-items { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+.po-notes { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.po-actions { display: flex; gap: 8px; margin-top: 8px; }
+.btn-small { padding: 4px 10px; font-size: 12px; border-radius: 6px; border: none; background: var(--accent); color: #fff; cursor: pointer; }
+.empty-cell { text-align: center; color: var(--muted); padding: 20px; }
